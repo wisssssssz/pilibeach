@@ -1,319 +1,188 @@
-/* ============================================
-   PILI BEACH RESORT - Main JavaScript
-   ============================================ */
-
 document.addEventListener('DOMContentLoaded', () => {
-  // ---- Elements ----
-  const navbar = document.getElementById('navbar');
-  const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('navLinks');
-  const navOverlay = document.getElementById('navOverlay');
-  const navLinksAll = document.querySelectorAll('.nav-links a');
-  const heroBgImg = document.getElementById('heroBgImg');
+  const header = document.getElementById('navbar');
+  const menuToggle = document.getElementById('hamburger');
+  const navigation = document.getElementById('navLinks');
+  const navigationLinks = [...navigation.querySelectorAll('a')];
+  const mobileLayout = window.matchMedia('(max-width: 950px)');
+  const sections = navigationLinks.map(link => document.querySelector(link.hash));
 
-  // ============================================
-  // NAVBAR: Scroll effect (glassmorphism)
-  // ============================================
-  let lastScroll = 0;
-
-  function handleNavbarScroll() {
-    const scrollY = window.scrollY;
-
-    if (scrollY > 50) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
-    }
-
-    lastScroll = scrollY;
+  function setMenuOpen(open) {
+    navigation.classList.toggle('active', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
 
-  window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+  menuToggle.addEventListener('click', () => {
+    const open = !navigation.classList.contains('active');
+    setMenuOpen(open);
+    if (open) navigationLinks[0].focus();
+  });
+  navigationLinks.forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+  mobileLayout.addEventListener('change', () => setMenuOpen(false));
 
-  // ============================================
-  // NAVBAR: Active link highlighting
-  // ============================================
-  const sections = document.querySelectorAll('section[id]');
+  document.addEventListener('click', event => {
+    if (navigation.classList.contains('active') && !header.contains(event.target)) setMenuOpen(false);
+  });
 
-  function highlightActiveNavLink() {
-    const scrollY = window.scrollY + 120;
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navigation.classList.contains('active')) {
+      setMenuOpen(false);
+      menuToggle.focus();
+    }
+  });
 
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.offsetHeight;
-      const sectionId = section.getAttribute('id');
+  function updateNavigation() {
+    header.classList.toggle('scrolled', window.scrollY > 0);
+    const readingLine = header.offsetHeight + 45;
+    const currentSection = sections.find(section => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= readingLine && bounds.bottom > readingLine;
+    });
 
-      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-        navLinksAll.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === `#${sectionId}`) {
-            link.classList.add('active');
-          }
-        });
+    navigationLinks.forEach(link => {
+      if (currentSection && link.hash === '#' + currentSection.id) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
       }
     });
   }
 
-  window.addEventListener('scroll', highlightActiveNavLink, { passive: true });
+  window.addEventListener('scroll', updateNavigation, { passive: true });
+  window.addEventListener('resize', updateNavigation);
+  updateNavigation();
 
-  // ============================================
-  // MOBILE MENU: Hamburger toggle
-  // ============================================
-  function toggleMobileMenu() {
-    hamburger.classList.toggle('active');
-    navLinks.classList.toggle('active');
-    navOverlay.classList.toggle('active');
-    document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+  if ('IntersectionObserver' in window) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        revealObserver.unobserve(target);
+        if (!reducedMotion.matches) target.classList.add('scroll-revealed');
+      });
+    }, { rootMargin: '0px 0px -48px 0px' });
+
+    window.addEventListener('scroll', () => {
+      document.querySelectorAll('[data-scroll-reveal]').forEach(target => revealObserver.observe(target));
+    }, { once: true, passive: true });
   }
 
-  function closeMobileMenu() {
-    hamburger.classList.remove('active');
-    navLinks.classList.remove('active');
-    navOverlay.classList.remove('active');
-    document.body.style.overflow = '';
-  }
+  const activityButtons = document.querySelectorAll('.category-tab');
+  const activityPanels = document.querySelectorAll('.activities-content');
 
-  hamburger.addEventListener('click', toggleMobileMenu);
-  navOverlay.addEventListener('click', closeMobileMenu);
-
-  // Close menu on link click
-  navLinksAll.forEach(link => {
-    link.addEventListener('click', closeMobileMenu);
-  });
-
-  // ============================================
-  // PARALLAX: Hero background
-  // ============================================
-  function handleParallax() {
-    if (window.innerWidth > 768 && heroBgImg) {
-      const scrollY = window.scrollY;
-      heroBgImg.style.transform = `translateY(${scrollY * 0.3}px) scale(1.1)`;
-    }
-  }
-
-  window.addEventListener('scroll', handleParallax, { passive: true });
-
-  // ============================================
-  // SCROLL REVEAL: IntersectionObserver
-  // ============================================
-  const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
-
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry, index) => {
-      if (entry.isIntersecting) {
-        // Stagger animation for sibling elements
-        const delay = entry.target.dataset.delay || 0;
-        setTimeout(() => {
-          entry.target.classList.add('active');
-        }, delay);
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  });
-
-  revealElements.forEach((el, i) => {
-    // Add stagger delay to grid items
-    const parent = el.parentElement;
-    if (parent && (parent.classList.contains('rooms-grid') || parent.classList.contains('dining-grid'))) {
-      const siblings = Array.from(parent.children);
-      const siblingIndex = siblings.indexOf(el);
-      el.dataset.delay = siblingIndex * 100;
-    }
-    revealObserver.observe(el);
-  });
-
-  // ============================================
-  // ACTIVITIES: Category tabs
-  // ============================================
-  const categoryTabs = document.querySelectorAll('.category-tab');
-  const activityContents = document.querySelectorAll('.activities-content');
-
-  categoryTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const category = tab.dataset.category;
-
-      // Update active tab
-      categoryTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-
-      // Show corresponding content
-      activityContents.forEach(content => {
-        content.classList.remove('active');
-        if (content.id === category) {
-          content.classList.add('active');
-
-          // Re-trigger reveal animations for newly visible content
-          const reveals = content.querySelectorAll('.reveal-left, .reveal-right');
-          reveals.forEach(el => {
-            el.classList.remove('active');
-            setTimeout(() => {
-              el.classList.add('active');
-            }, 50);
-          });
-        }
+  activityButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      activityButtons.forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+      activityPanels.forEach(panel => {
+        panel.hidden = panel.id !== button.dataset.category;
       });
     });
   });
 
-  // ============================================
-  // GALLERY: All 30 images with category metadata
-  // ============================================
-  const allGalleryImages = [
-    { src: 'images/gallery/1.jpg', category: 'rooms' },
-    { src: 'images/gallery/2.jpg', category: 'rooms' },
-    { src: 'images/gallery/3.jpg', category: 'food' },
-    { src: 'images/gallery/4.jpg', category: 'rooms' },
-    { src: 'images/gallery/5.jpg', category: 'food' },
-    { src: 'images/gallery/6.jpg', category: 'food' },
-    { src: 'images/gallery/7.jpg', category: 'food' },
-    { src: 'images/gallery/8.jpg', category: 'food' },
-    { src: 'images/gallery/9.jpg', category: 'beach' },
-    { src: 'images/gallery/10.jpg', category: 'beach' },
-    { src: 'images/gallery/11.jpg', category: 'beach' },
-    { src: 'images/gallery/12.jpg', category: 'beach' },
-    { src: 'images/gallery/13.jpg', category: 'beach' },
-    { src: 'images/gallery/14.jpg', category: 'beach' },
-    { src: 'images/gallery/15.jpg', category: 'diving' },
-    { src: 'images/gallery/16.jpg', category: 'diving' },
-    { src: 'images/gallery/17.jpg', category: 'diving' },
-    { src: 'images/gallery/18.jpg', category: 'diving' },
-    { src: 'images/gallery/19.jpg', category: 'diving' },
-    { src: 'images/gallery/20.jpg', category: 'food' },
-    { src: 'images/gallery/21.jpg', category: 'food' },
-    { src: 'images/gallery/22.jpg', category: 'food' },
-    { src: 'images/gallery/23.jpg', category: 'food' },
-    { src: 'images/gallery/24.jpg', category: 'diving' },
-    { src: 'images/gallery/25.jpg', category: 'diving' },
-    { src: 'images/gallery/26.jpg', category: 'diving' },
-    { src: 'images/gallery/27.jpg', category: 'diving' },
-    { src: 'images/gallery/28.jpg', category: 'diving' },
-    { src: 'images/gallery/29.jpg', category: 'beach' },
-    { src: 'images/gallery/30.jpg', category: 'beach' }
-  ];
+  const galleryPhotos = [
+    ['rooms', 'Palms over the main resort pool'],
+    ['rooms', 'Thatched shelter by the resort pool'],
+    ['food', 'The open-air resort bar'],
+    ['rooms', 'Poolside palms at Pili Beach'],
+    ['food', 'Pizza from the resort restaurant'],
+    ['food', 'Wood-fired cheese pizza'],
+    ['food', 'Pizza with olives'],
+    ['food', 'Pizza topped with sliced sausage'],
+    ['beach', 'Blue water and the wooden pier'],
+    ['beach', 'The sun setting over the sea'],
+    ['beach', 'Sparks on the beach after dark'],
+    ['beach', 'A floral arch by the shore'],
+    ['beach', 'Pili Beach sign and pier'],
+    ['beach', 'Paddleboarders off Pili Beach'],
+    ['diving', 'A diver at the surface'],
+    ['diving', 'Two divers by the water'],
+    ['diving', 'Brightly colored reef and fish'],
+    ['diving', 'Reef fish among coral'],
+    ['diving', 'Coral on a dive off Pili Beach'],
+    ['food', 'A chilled drink with a lime garnish'],
+    ['food', 'A blue tropical cocktail'],
+    ['food', 'A mango shake at Pili Beach'],
+    ['food', 'A drink served in a coconut'],
+    ['diving', 'Coral and fish on the reef'],
+    ['diving', 'Coral on the reef'],
+    ['diving', 'Colorful coral below the surface'],
+    ['diving', 'A sea turtle and diver'],
+    ['diving', 'Reef life off Pili Beach'],
+    ['beach', 'A lit beach setup at dusk'],
+    ['beach', 'Sunset over the sea']
+  ].map(([category, alt], index) => ({
+    src: `images/gallery/${index + 1}.jpg`,
+    category,
+    alt
+  }));
 
-  // Flat array of just paths for lightbox navigation
-  const allGalleryPaths = allGalleryImages.map(img => img.src);
-
-  const galleryItems = document.querySelectorAll('.gallery-item');
-
-  // ============================================
-  // GALLERY: Filter Tabs
-  // ============================================
-  const filterBtns = document.querySelectorAll('.gallery-filter-btn');
-
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      // Update active button
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const filter = btn.dataset.filter;
-
-      galleryItems.forEach(item => {
-        if (filter === 'all' || item.dataset.category === filter) {
-          item.style.display = '';
-          // Trigger re-animate
-          item.style.animation = 'none';
-          item.offsetHeight; // force reflow
-          item.style.animation = 'galleryFadeIn 0.5s ease forwards';
-        } else {
-          item.style.display = 'none';
-        }
-      });
-    });
-  });
-
-  // ============================================
-  // GALLERY: Lightbox
-  // ============================================
+  const galleryGrid = document.getElementById('galleryGrid');
+  const galleryItems = galleryGrid.querySelectorAll('.gallery-item');
+  const galleryFilters = document.querySelectorAll('.gallery-filter-btn');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxPrev = document.getElementById('lightboxPrev');
-  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  let lightboxPhotos = galleryPhotos;
+  let lightboxIndex = 0;
 
-  let currentLightboxIndex = 0;
+  galleryFilters.forEach(button => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      galleryGrid.dataset.filter = filter;
+      galleryFilters.forEach(filterButton => filterButton.setAttribute('aria-pressed', String(filterButton === button)));
+      galleryItems.forEach(item => {
+        item.hidden = filter !== 'all' && item.dataset.category !== filter;
+      });
+    });
+  });
 
-  function openLightbox(index) {
-    currentLightboxIndex = index;
-    lightboxImg.src = allGalleryPaths[currentLightboxIndex];
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
+  function updateLightbox() {
+    const photo = lightboxPhotos[lightboxIndex];
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.alt;
+    lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
   }
 
-  function closeLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
+  function openLightbox(source, filter = 'all') {
+    lightboxPhotos = filter === 'all' ? galleryPhotos : galleryPhotos.filter(photo => photo.category === filter);
+    lightboxIndex = Math.max(0, lightboxPhotos.findIndex(photo => photo.src === source));
+    updateLightbox();
+    lightbox.showModal();
   }
 
   function navigateLightbox(direction) {
-    currentLightboxIndex += direction;
-    if (currentLightboxIndex >= allGalleryPaths.length) {
-      currentLightboxIndex = 0;
-    }
-    if (currentLightboxIndex < 0) {
-      currentLightboxIndex = allGalleryPaths.length - 1;
-    }
-    lightboxImg.style.opacity = '0';
-    setTimeout(() => {
-      lightboxImg.src = allGalleryPaths[currentLightboxIndex];
-      lightboxImg.style.opacity = '1';
-    }, 200);
+    lightboxIndex = (lightboxIndex + direction + lightboxPhotos.length) % lightboxPhotos.length;
+    updateLightbox();
   }
 
-  // Gallery item click — opens lightbox at the image shown in that item
-  galleryItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      const imgSrc = item.querySelector('img').getAttribute('src');
-      const idx = allGalleryPaths.indexOf(imgSrc);
-      openLightbox(idx >= 0 ? idx : 0);
-    });
+  galleryItems.forEach(item => {
+    item.addEventListener('click', () => openLightbox(item.querySelector('img').getAttribute('src'), galleryGrid.dataset.filter));
   });
 
-  // "View All Photos" button — opens lightbox starting at first image
-  const viewAllBtn = document.getElementById('galleryViewAll');
-  if (viewAllBtn) {
-    viewAllBtn.addEventListener('click', () => {
-      openLightbox(0);
-    });
-  }
-
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightboxPrev.addEventListener('click', () => navigateLightbox(-1));
-  lightboxNext.addEventListener('click', () => navigateLightbox(1));
-
-  // Close on background click
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) {
-      closeLightbox();
-    }
+  document.getElementById('galleryViewAll').addEventListener('click', () => openLightbox());
+  document.getElementById('lightboxPrev').addEventListener('click', () => navigateLightbox(-1));
+  document.getElementById('lightboxNext').addEventListener('click', () => navigateLightbox(1));
+  document.getElementById('lightboxClose').addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) lightbox.close();
   });
 
-  // ============================================
-  // ROOM DETAIL MODAL
-  // ============================================
   const roomModal = document.getElementById('roomModal');
-  const roomModalClose = document.getElementById('roomModalClose');
+  const roomModalContent = roomModal.querySelector('.room-modal-content');
+  const roomModalDetails = roomModal.querySelector('.room-modal-details');
   const roomCarouselWrapper = document.getElementById('roomCarouselWrapper');
   const roomCarouselDots = document.getElementById('roomCarouselDots');
   const roomCarouselCounter = document.getElementById('roomCarouselCounter');
-  const roomCarouselPrev = document.getElementById('roomCarouselPrev');
-  const roomCarouselNext = document.getElementById('roomCarouselNext');
-
   let currentRoomSlide = 0;
   let totalRoomSlides = 0;
 
-  // ---- Room Data ----
   const roomsData = {
     'lion': {
-      name: 'Lion',
+      name: 'Lion Villa',
       promotionId: 'habagat',
       promoPrice: '₱5,000 - ₱6,000',
-      capacity: '7-10 Pax',
-      description: 'Our premier beachfront villa offers the ultimate island escape. Located right on the shoreline, wake up to stunning ocean views and the sound of gentle waves. This spacious 3-bedroom villa is perfect for families or groups seeking a private, luxurious getaway. Enjoy direct beach access, a private terrace, and breathtaking sunsets from your doorstep.',
+      capacity: '7\u201310 guests',
+      description: 'The three-bedroom Lion Villa sits right on the shore. It has a private terrace and direct beach access, with room for families or groups of up to ten.',
       images: [
         'images/rooms/lion/1.jpg',
         'images/rooms/lion/2.jpg',
@@ -332,22 +201,22 @@ document.addEventListener('DOMContentLoaded', () => {
         'Beach towels provided'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '3 Bedrooms' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-water', label: 'Beachfront' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-tv', label: 'Cable TV' },
-        { icon: 'fa-kitchen-set', label: 'Mini Kitchen' },
-        { icon: 'fa-person-swimming', label: 'Pool Access' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '3 Bedrooms',
+        'Private Bathroom',
+        'Beachfront',
+        'Air Conditioning',
+        'Cable TV',
+        'Mini Kitchen',
+        'Pool Access',
+        'Free Wi-Fi'
       ]
     },
     'lizard': {
-      name: 'Lizard',
+      name: 'Lizard Bungalow',
       promotionId: 'habagat',
       promoPrice: '₱3,000 - ₱3,500',
-      capacity: '2-5 Pax',
-      description: 'Relax in our charming poolside bungalow, perfectly positioned right next to the resort\'s sparkling swimming pool surrounded by towering coconut trees. Ideal for couples or small families, this cozy bungalow offers a serene tropical retreat with easy access to all resort amenities.',
+      capacity: '2\u20135 guests',
+      description: 'The Lizard Bungalow has one bedroom and opens onto the pool area, where coconut palms shade the grounds.',
       images: [
         'images/rooms/lizard/1.jpg',
         'images/rooms/lizard/2.jpg',
@@ -365,20 +234,20 @@ document.addEventListener('DOMContentLoaded', () => {
         'Pool towels provided'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '1 Bedroom' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-person-swimming', label: 'Poolside' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-tv', label: 'Cable TV' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '1 Bedroom',
+        'Private Bathroom',
+        'Poolside',
+        'Air Conditioning',
+        'Cable TV',
+        'Free Wi-Fi'
       ]
     },
     'turtle': {
-      name: 'Turtle',
+      name: 'Turtle Bungalow',
       promotionId: 'habagat',
       promoPrice: '₱2,000 - ₱2,500',
-      capacity: '2-4 Pax',
-      description: 'Nestled among lush tropical gardens, The Turtle Bungalow offers a peaceful and nature-filled retreat. Surrounded by vibrant greenery, swaying palms, and colorful flowers, this cozy bungalow is perfect for guests seeking tranquility and a close connection with nature while still being steps away from the beach and pool.',
+      capacity: '2\u20134 guests',
+      description: 'The Turtle Bungalow is set among the resort gardens, a short walk from the pool and the beach.',
       images: [
         'images/rooms/turtle/1.jpg',
         'images/rooms/turtle/2.jpg',
@@ -397,19 +266,19 @@ document.addEventListener('DOMContentLoaded', () => {
         'Beach access included'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '1 Bedroom' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-leaf', label: 'Garden View' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '1 Bedroom',
+        'Private Bathroom',
+        'Garden View',
+        'Air Conditioning',
+        'Free Wi-Fi'
       ]
     },
     'shark': {
-      name: 'Shark',
+      name: 'Shark Villa',
       promotionId: 'habagat',
       promoPrice: '₱5,000 - ₱6,000',
-      capacity: '5-7 Pax',
-      description: 'The Shark Villa offers spacious accommodations with a premium poolside location at the resort. Featuring two well-appointed bedrooms, modern furnishings, and direct access to the pool area, this villa is perfect for families or friend groups looking for comfort and convenience.',
+      capacity: '5\u20137 guests',
+      description: 'The Shark Villa has two bedrooms and opens directly onto the pool area. It sleeps up to seven guests.',
       images: [
         'images/rooms/shark/1.jpg',
         'images/rooms/shark/2.jpg',
@@ -428,21 +297,21 @@ document.addEventListener('DOMContentLoaded', () => {
         'Pool towels provided'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '2 Bedrooms' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-person-swimming', label: 'Poolside' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-tv', label: 'Cable TV' },
-        { icon: 'fa-kitchen-set', label: 'Mini Kitchen' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '2 Bedrooms',
+        'Private Bathroom',
+        'Poolside',
+        'Air Conditioning',
+        'Cable TV',
+        'Mini Kitchen',
+        'Free Wi-Fi'
       ]
     },
     'stingray': {
-      name: 'Stingray',
+      name: 'Stingray Bungalow',
       promotionId: 'habagat',
       promoPrice: '₱2,500 - ₱3,000',
-      capacity: '2-5 Pax',
-      description: 'Located in a serene section of the resort, The Stingray Bungalow is a spacious retreat surrounded by tropical gardens. With room for up to 5 guests, it\'s ideal for small groups or families who want a quiet escape with easy access to the pool, beach, and all resort activities.',
+      capacity: '2\u20135 guests',
+      description: 'The Stingray Bungalow sleeps up to five in the garden area, with the pool and beach within easy reach.',
       images: [
         'images/rooms/stingray/2.jpg',
         'images/rooms/stingray/1.jpg',
@@ -461,19 +330,19 @@ document.addEventListener('DOMContentLoaded', () => {
         'Beach access included'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '1 Bedroom' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-leaf', label: 'Garden View' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '1 Bedroom',
+        'Private Bathroom',
+        'Garden View',
+        'Air Conditioning',
+        'Free Wi-Fi'
       ]
     },
     'gecko': {
-      name: 'Gecko',
+      name: 'Gecko Bungalow',
       promotionId: 'habagat',
       promoPrice: '₱2,000 - ₱2,500',
-      capacity: '2-4 Pax',
-      description: 'A cozy and affordable garden bungalow at Pili Beach Resort, perfect for couples or small families. Enjoy the peaceful ambiance of the tropical garden setting while having full access to all the resort\'s amenities including the pool, beach, and water activities.',
+      capacity: '2\u20134 guests',
+      description: 'The Gecko Bungalow has one bedroom in the resort gardens. Guests have access to the pool, beach, and water activities.',
       images: [
         'images/rooms/gecko/3.jpg',
         'images/rooms/gecko/2.jpg',
@@ -492,11 +361,11 @@ document.addEventListener('DOMContentLoaded', () => {
         'Beach access included'
       ],
       amenities: [
-        { icon: 'fa-bed', label: '1 Bedroom' },
-        { icon: 'fa-shower', label: 'Private Bathroom' },
-        { icon: 'fa-leaf', label: 'Garden View' },
-        { icon: 'fa-fan', label: 'Air Conditioning' },
-        { icon: 'fa-wifi', label: 'Free Wi-Fi' }
+        '1 Bedroom',
+        'Private Bathroom',
+        'Garden View',
+        'Air Conditioning',
+        'Free Wi-Fi'
       ]
     }
   };
@@ -522,150 +391,83 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('pageshow', refreshPromotions);
 
-  // ---- Open Room Modal ----
   function openRoomModal(roomId) {
     const room = roomsData[roomId];
-    if (!room) return;
-
-    // Populate title, price, capacity
     document.getElementById('roomModalTitle').textContent = room.name;
     roomModal.dataset.roomId = roomId;
     PiliPromotions.renderRoomPrice(document.getElementById('roomModalPrice'), room);
-    document.getElementById('roomModalCapacity').innerHTML =
-      `<i class="fa-solid fa-users"></i> <span>${room.capacity}</span>`;
-    document.getElementById('roomModalDescription').innerHTML = `<p>${room.description}</p>`;
+    document.getElementById('roomModalCapacity').textContent = room.capacity;
+    document.getElementById('roomModalDescription').textContent = room.description;
 
-    // Populate inclusions
-    const inclusionsList = document.getElementById('roomModalInclusions');
-    inclusionsList.innerHTML = room.inclusions.map(item =>
-      `<li><i class="fa-solid fa-circle-check"></i> ${item}</li>`
+    document.getElementById('roomModalInclusions').innerHTML = room.inclusions.map(item =>
+      `<li>${item}</li>`
+    ).join('');
+    document.getElementById('roomModalAmenities').innerHTML = room.amenities.map(amenity =>
+      `<span class="room-amenity-tag">${amenity}</span>`
     ).join('');
 
-    // Populate amenities
-    const amenitiesContainer = document.getElementById('roomModalAmenities');
-    amenitiesContainer.innerHTML = room.amenities.map(a =>
-      `<span class="room-amenity-tag"><i class="fa-solid ${a.icon}"></i> ${a.label}</span>`
-    ).join('');
-
-    // Populate carousel images
-    roomCarouselWrapper.innerHTML = room.images.map(src =>
-      `<img src="${src}" alt="${room.name}">`
-    ).join('');
-
-    // Setup dots
     totalRoomSlides = room.images.length;
     currentRoomSlide = 0;
-    roomCarouselDots.innerHTML = room.images.map((_, i) =>
-      `<button class="room-carousel-dot${i === 0 ? ' active' : ''}" data-slide="${i}"></button>`
+    roomCarouselWrapper.innerHTML = room.images.map((src, index) =>
+      `<img src="${src}" alt="${room.name}, photo ${index + 1}" decoding="async">`
+    ).join('');
+    roomCarouselDots.innerHTML = room.images.map((_, index) =>
+      `<button class="room-carousel-dot" type="button" data-slide="${index}" aria-label="Room photo ${index + 1}"></button>`
     ).join('');
 
     updateRoomCarousel();
-
-    // Dot click handlers
-    roomCarouselDots.querySelectorAll('.room-carousel-dot').forEach(dot => {
-      dot.addEventListener('click', () => {
-        currentRoomSlide = parseInt(dot.dataset.slide);
-        updateRoomCarousel();
-      });
-    });
-
-    // Show modal
     roomModal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    roomModal.showModal();
+    roomModalContent.scrollTop = 0;
+    roomModalDetails.scrollTop = 0;
   }
 
-  // ---- Update Carousel ----
   function updateRoomCarousel() {
     roomCarouselWrapper.style.transform = `translateX(-${currentRoomSlide * 100}%)`;
     roomCarouselCounter.textContent = `${currentRoomSlide + 1} / ${totalRoomSlides}`;
-
-    // Update dots
-    roomCarouselDots.querySelectorAll('.room-carousel-dot').forEach((dot, i) => {
-      dot.classList.toggle('active', i === currentRoomSlide);
+    [...roomCarouselDots.children].forEach((dot, index) => {
+      const isCurrent = index === currentRoomSlide;
+      dot.classList.toggle('active', isCurrent);
+      dot.setAttribute('aria-pressed', String(isCurrent));
+      roomCarouselWrapper.children[index].setAttribute('aria-hidden', String(!isCurrent));
     });
   }
 
-  // ---- Navigate Carousel ----
   function navigateRoomCarousel(direction) {
-    currentRoomSlide += direction;
-    if (currentRoomSlide >= totalRoomSlides) currentRoomSlide = 0;
-    if (currentRoomSlide < 0) currentRoomSlide = totalRoomSlides - 1;
+    currentRoomSlide = (currentRoomSlide + direction + totalRoomSlides) % totalRoomSlides;
     updateRoomCarousel();
   }
 
-  // ---- Close Room Modal ----
-  function closeRoomModal() {
-    roomModal.classList.remove('active');
-    document.body.style.overflow = '';
+  roomCarouselDots.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    currentRoomSlide = Number(button.dataset.slide);
+    updateRoomCarousel();
+  });
+
+  document.querySelectorAll('.room-detail-button').forEach(button => {
+    button.addEventListener('click', () => openRoomModal(button.closest('[data-room-id]').dataset.roomId));
+  });
+  document.getElementById('roomCarouselPrev').addEventListener('click', () => navigateRoomCarousel(-1));
+  document.getElementById('roomCarouselNext').addEventListener('click', () => navigateRoomCarousel(1));
+  document.getElementById('roomModalClose').addEventListener('click', () => roomModal.close());
+  roomModal.addEventListener('click', event => {
+    if (event.target === roomModal) roomModal.close();
+  });
+  roomModal.addEventListener('close', () => {
+    if (!roomModal.open) roomModal.classList.remove('active');
+  });
+
+  function handlePhotoKeys(dialog, navigate) {
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        navigate(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
   }
 
-  // ---- Event Listeners ----
-  // Room card clicks
-  document.querySelectorAll('.room-card[data-room-id]').forEach(card => {
-    card.addEventListener('click', (e) => {
-      // Don't open modal if clicking the Reserve button
-      if (e.target.closest('.btn-sm')) return;
-      openRoomModal(card.dataset.roomId);
-    });
-  });
-
-  // Carousel navigation
-  roomCarouselPrev.addEventListener('click', () => navigateRoomCarousel(-1));
-  roomCarouselNext.addEventListener('click', () => navigateRoomCarousel(1));
-
-  // Close modal
-  roomModalClose.addEventListener('click', closeRoomModal);
-  roomModal.addEventListener('click', (e) => {
-    if (e.target === roomModal) closeRoomModal();
-  });
-
-  // ---- Update Keyboard handler to include room modal ----
-  document.addEventListener('keydown', (e) => {
-    // Room modal takes priority
-    if (roomModal.classList.contains('active')) {
-      switch (e.key) {
-        case 'Escape': closeRoomModal(); break;
-        case 'ArrowLeft': navigateRoomCarousel(-1); break;
-        case 'ArrowRight': navigateRoomCarousel(1); break;
-      }
-      return;
-    }
-
-    // Gallery lightbox
-    if (lightbox.classList.contains('active')) {
-      switch (e.key) {
-        case 'Escape': closeLightbox(); break;
-        case 'ArrowLeft': navigateLightbox(-1); break;
-        case 'ArrowRight': navigateLightbox(1); break;
-      }
-    }
-  });
-
-  // ============================================
-  // SMOOTH SCROLL: For anchor links
-  // ============================================
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-    });
-  });
-
-  // ============================================
-  // LIGHTBOX IMAGE TRANSITION
-  // ============================================
-  lightboxImg.style.transition = 'opacity 0.2s ease';
-
-  // ============================================
-  // INITIAL STATE
-  // ============================================
+  handlePhotoKeys(roomModal, navigateRoomCarousel);
+  handlePhotoKeys(lightbox, navigateLightbox);
   refreshPromotions();
-  handleNavbarScroll();
-  highlightActiveNavLink();
 });
