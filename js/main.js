@@ -273,70 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
         'Free Wi-Fi'
       ]
     },
-    'shark': {
-      name: 'Shark Villa',
-      promotionId: 'habagat',
-      promoPrice: '₱5,000 - ₱6,000',
-      capacity: '5\u20137 guests',
-      description: 'The Shark Villa has two bedrooms and opens directly onto the pool area. It sleeps up to seven guests.',
-      images: [
-        'images/rooms/shark/1.jpg',
-        'images/rooms/shark/2.jpg',
-        'images/rooms/shark/3.jpg',
-        'images/rooms/shark/4.jpg',
-        'images/rooms/shark/5.jpg'
-      ],
-      inclusions: [
-        'Daily breakfast for guests',
-        'Direct poolside access',
-        'Free use of swimming pool',
-        'Complimentary welcome drinks',
-        'Daily housekeeping service',
-        'Free Wi-Fi access',
-        'Parking space included',
-        'Pool towels provided'
-      ],
-      amenities: [
-        '2 Bedrooms',
-        'Private Bathroom',
-        'Poolside',
-        'Air Conditioning',
-        'Cable TV',
-        'Mini Kitchen',
-        'Free Wi-Fi'
-      ]
-    },
-    'stingray': {
-      name: 'Stingray Bungalow',
-      promotionId: 'habagat',
-      promoPrice: '₱2,500 - ₱3,000',
-      capacity: '2\u20135 guests',
-      description: 'The Stingray Bungalow sleeps up to five in the garden area, with the pool and beach within easy reach.',
-      images: [
-        'images/rooms/stingray/2.jpg',
-        'images/rooms/stingray/1.jpg',
-        'images/rooms/stingray/3.jpg',
-        'images/rooms/stingray/4.jpg',
-        'images/rooms/stingray/5.jpg'
-      ],
-      inclusions: [
-        'Daily breakfast for guests',
-        'Garden view setting',
-        'Free use of swimming pool',
-        'Complimentary welcome drinks',
-        'Daily housekeeping service',
-        'Free Wi-Fi access',
-        'Parking space included',
-        'Beach access included'
-      ],
-      amenities: [
-        '1 Bedroom',
-        'Private Bathroom',
-        'Garden View',
-        'Air Conditioning',
-        'Free Wi-Fi'
-      ]
-    },
     'gecko': {
       name: 'Gecko Bungalow',
       promotionId: 'habagat',
@@ -369,6 +305,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ]
     }
   };
+
+  document.querySelectorAll('.room-card[data-room-id] [data-nightly-rate]').forEach(price => {
+    const { roomId } = price.closest('.room-card').dataset;
+    roomsData[roomId].regularPrice = price.textContent.trim();
+  });
 
   // ---- Seasonal offers and their associated room rates ----
   let promotionTimer;

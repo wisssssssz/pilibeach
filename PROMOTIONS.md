@@ -11,7 +11,7 @@ The booking windows are defined once in `js/promotions.js`, using Philippine tim
 
 Cards and room badges with `data-promotion="habagat"` or `data-promotion="christmas"` are shown only during their campaign's window. New seasonal cards and badges should have `hidden` in their HTML; the script reveals them when active.
 
-Room `promoPrice` values and `promotionId` associations are in `js/main.js`. When a room's campaign is inactive, both its card and detail modal show **Check current rates** and retain the existing Cloudbeds booking links. Regular rates have not been supplied, so the site does not invent replacement prices. The same fallback applies when JavaScript is unavailable.
+The `data-nightly-rate` amounts in the room cards in `index.html` set the regular nightly rates. Room `promoPrice` values and `promotionId` associations live in `js/main.js`. During an active room campaign, the card and room details show the offer price, then return to the regular rate when it ends. The room cards show regular rates even when JavaScript is unavailable.
 
 One active offer is centered. With no active offers, the promotions section shows a general availability link. Open tabs refresh at campaign boundaries and when visitors return to the page. Scheduling uses the visitor's device clock.
 

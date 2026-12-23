@@ -32,7 +32,7 @@ const PiliPromotions = (() => {
   }
 
   function renderRoomPrice(element, room, now = new Date()) {
-    const price = getRoomPromoPrice(room, now);
+    const price = getRoomPromoPrice(room, now) ?? room.regularPrice;
     element.classList.toggle('rate-unavailable', !price);
     element.textContent = price || 'Check current rates';
     if (price) {

@@ -76,7 +76,7 @@ function makePage() {
   const rooms = {};
   const badges = [];
   const prices = [];
-  const roomCards = ['lion', 'lizard', 'turtle', 'shark', 'stingray', 'gecko'].map(id => {
+  const roomCards = ['lion', 'lizard', 'turtle', 'gecko'].map(id => {
     rooms[id] = { promotionId: 'habagat', promoPrice: '₱2,000 - ₱2,500' };
     const badge = makeElement();
     badge.dataset.promotion = 'habagat';
@@ -117,7 +117,7 @@ function makePage() {
   return { root, rooms, cards, badges, prices, grid, empty, modal, modalPrice };
 }
 
-test('both active offers and all six room badges and rates appear without duplicating nightly labels', () => {
+test('both active offers and all room badges and rates appear without duplicating nightly labels', () => {
   const page = makePage();
   for (let refresh = 0; refresh < 2; refresh++) {
     promotions.refreshPage(page.root, page.rooms, new Date('2026-11-30T23:59:59+08:00'));
@@ -130,7 +130,7 @@ test('both active offers and all six room badges and rates appear without duplic
   }
 });
 
-test('midnight expiration updates cards, six room rates, and an already-open room modal', () => {
+test('midnight expiration updates cards, room rates, and an already-open room modal', () => {
   const page = makePage();
   page.modal.classList.toggle('active', true);
   promotions.refreshPage(page.root, page.rooms, new Date('2026-11-30T23:59:59+08:00'));
@@ -144,6 +144,22 @@ test('midnight expiration updates cards, six room rates, and an already-open roo
   assert.ok(page.prices.every(price => price.textContent === 'Check current rates' && price.classList.contains('rate-unavailable')));
   assert.equal(page.modalPrice.textContent, 'Check current rates');
   assert.equal(page.modal.classList.contains('active'), true);
+});
+
+test('the regular rate returns to the card and open room details when a promotion ends', () => {
+  const page = makePage();
+  page.rooms.lion.regularPrice = '₱7,000';
+  page.modal.classList.toggle('active', true);
+
+  promotions.refreshPage(page.root, page.rooms, new Date('2026-11-30T23:59:59+08:00'));
+  assert.equal(page.prices[0].textContent, '₱2,000 - ₱2,500 / night');
+  assert.equal(page.modalPrice.textContent, page.prices[0].textContent);
+
+  promotions.refreshPage(page.root, page.rooms, new Date('2026-12-01T00:00:00+08:00'));
+  assert.equal(page.prices[0].textContent, '₱7,000 / night');
+  assert.equal(page.modalPrice.textContent, page.prices[0].textContent);
+  assert.equal(page.prices[0].classList.contains('rate-unavailable'), false);
+  assert.equal(page.modalPrice.classList.contains('rate-unavailable'), false);
 });
 
 test('after the final offer, the availability fallback replaces the empty grid', () => {

@@ -11,10 +11,12 @@
   <title>Pili Beach Resort | Tablas Island, Romblon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="images/pili-beach-logo.png">
   <link rel="apple-touch-icon" href="images/pili-beach-logo.png">
-  <link rel="stylesheet" href="css/styles.css?v=room-dialog-1">
+  <link rel="stylesheet" href="css/styles.css?v=atelier-pili-3">
 </head>
 
 <body>
@@ -33,7 +35,7 @@
         <a href="#gallery">Gallery</a>
         <a href="#about">Our story</a>
       </nav>
-      <a class="button header-book" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener">Book your stay <span aria-hidden="true">&#8599;</span></a>
+      <a class="button header-book" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener">Book your stay</a>
       <button class="menu-toggle" type="button" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span>
       </button>
@@ -44,26 +46,24 @@
     <section class="hero container" id="home" aria-labelledby="hero-title">
       <div class="hero-layout">
         <div class="hero-content">
-          <p class="hero-location">Agmanic, Romblon</p>
           <h1 id="hero-title">Slow days<br>on Tablas</h1>
-          <p class="hero-intro">A family-run beach resort with villas and bungalows, a pool under the palms, and the sea a few steps away.</p>
-          <a class="button button-light" href="#rooms">Explore the rooms <span aria-hidden="true">&#8595;</span></a>
+          <p class="hero-intro">A family-run resort on the shores of Agmanic.</p>
+          <a class="button" href="#rooms">Explore the rooms</a>
         </div>
         <figure class="hero-photo">
           <img src="images/gallery/13.jpg" alt="A wooden pier curves into the sea beside a hand-painted Pili Beach sign" width="2048" height="1155" fetchpriority="high">
-          <figcaption>The pier at Pili Beach</figcaption>
         </figure>
       </div>
       <div class="hero-location-bar">
         <span>Agmanic, Santa Fe, Tablas Island, Romblon</span>
-        <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pili+Beach+Resort+Agmanic+Romblon" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+        <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pili+Beach+Resort+Agmanic+Romblon" target="_blank" rel="noopener">Get directions</a>
       </div>
     </section>
 
     <section class="rooms-section section-wrap container" id="rooms" aria-labelledby="rooms-title">
       <div class="section-heading section-heading-split" data-scroll-reveal>
         <h2 id="rooms-title">Rooms &amp; rates</h2>
-        <p>Choose a beachfront villa for a group, a spot by the pool, or a quieter bungalow in the garden.</p>
+        <p>Beachfront villas, poolside rooms, and garden bungalows.</p>
       </div>
       <div class="rooms-grid">
         <article class="room-card" data-room-id="lion">
@@ -73,15 +73,14 @@
           </div>
           <div class="room-body">
             <p class="room-setting">Beachfront</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Lion Villa details">Lion Villa<span aria-hidden="true">&rsaquo;</span></button></h3>
+            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Lion Villa details">Lion Villa</button></h3>
             <ul class="room-features" aria-label="Room features">
-              <li>7&ndash;10 guests</li>
+              <li>7 to 10 guests</li>
               <li>3 bedrooms</li>
-              <li>Private bath</li>
             </ul>
             <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Lion Villa">Reserve <span aria-hidden="true">&#8599;</span></a>
+              <span class="room-price"><span data-nightly-rate>&#8369;7,000</span> <span>/ night</span></span>
+              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Lion Villa">Reserve</a>
             </div>
           </div>
         </article>
@@ -92,15 +91,14 @@
           </div>
           <div class="room-body">
             <p class="room-setting">Poolside</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Lizard Bungalow details">Lizard Bungalow<span aria-hidden="true">&rsaquo;</span></button></h3>
+            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Lizard Bungalow details">Lizard Bungalow</button></h3>
             <ul class="room-features" aria-label="Room features">
-              <li>2&ndash;5 guests</li>
+              <li>2 to 5 guests</li>
               <li>1 bedroom</li>
-              <li>Private bath</li>
             </ul>
             <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Lizard Bungalow">Reserve <span aria-hidden="true">&#8599;</span></a>
+              <span class="room-price"><span data-nightly-rate>&#8369;3,000</span> <span>/ night</span></span>
+              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Lizard Bungalow">Reserve</a>
             </div>
           </div>
         </article>
@@ -111,53 +109,14 @@
           </div>
           <div class="room-body">
             <p class="room-setting">Garden view</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Turtle Bungalow details">Turtle Bungalow<span aria-hidden="true">&rsaquo;</span></button></h3>
+            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Turtle Bungalow details">Turtle Bungalow</button></h3>
             <ul class="room-features" aria-label="Room features">
-              <li>2&ndash;4 guests</li>
+              <li>2 to 4 guests</li>
               <li>1 bedroom</li>
-              <li>Private bath</li>
             </ul>
             <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Turtle Bungalow">Reserve <span aria-hidden="true">&#8599;</span></a>
-            </div>
-          </div>
-        </article>
-        <article class="room-card" data-room-id="shark">
-          <div class="room-image">
-            <img src="images/rooms/shark/1.jpg" alt="Exterior of the Shark Villa" loading="lazy" decoding="async">
-            <span class="room-badge" data-promotion="habagat" hidden>Habagat offer</span>
-          </div>
-          <div class="room-body">
-            <p class="room-setting">Poolside</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Shark Villa details">Shark Villa<span aria-hidden="true">&rsaquo;</span></button></h3>
-            <ul class="room-features" aria-label="Room features">
-              <li>5&ndash;7 guests</li>
-              <li>2 bedrooms</li>
-              <li>Private bath</li>
-            </ul>
-            <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Shark Villa">Reserve <span aria-hidden="true">&#8599;</span></a>
-            </div>
-          </div>
-        </article>
-        <article class="room-card" data-room-id="stingray">
-          <div class="room-image">
-            <img src="images/rooms/stingray/2.jpg" alt="Interior of the Stingray Bungalow" loading="lazy" decoding="async">
-            <span class="room-badge" data-promotion="habagat" hidden>Habagat offer</span>
-          </div>
-          <div class="room-body">
-            <p class="room-setting">Garden view</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Stingray Bungalow details">Stingray Bungalow<span aria-hidden="true">&rsaquo;</span></button></h3>
-            <ul class="room-features" aria-label="Room features">
-              <li>2&ndash;5 guests</li>
-              <li>1 bedroom</li>
-              <li>Private bath</li>
-            </ul>
-            <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Stingray Bungalow">Reserve <span aria-hidden="true">&#8599;</span></a>
+              <span class="room-price"><span data-nightly-rate>&#8369;2,500</span> <span>/ night</span></span>
+              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Turtle Bungalow">Reserve</a>
             </div>
           </div>
         </article>
@@ -168,15 +127,14 @@
           </div>
           <div class="room-body">
             <p class="room-setting">Garden view</p>
-            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Gecko Bungalow details">Gecko Bungalow<span aria-hidden="true">&rsaquo;</span></button></h3>
+            <h3><button class="room-detail-button" type="button" aria-haspopup="dialog" aria-label="View Gecko Bungalow details">Gecko Bungalow</button></h3>
             <ul class="room-features" aria-label="Room features">
-              <li>2&ndash;4 guests</li>
+              <li>2 to 4 guests</li>
               <li>1 bedroom</li>
-              <li>Private bath</li>
             </ul>
             <div class="room-card-footer">
-              <span class="room-price rate-unavailable">Check current rates</span>
-              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Gecko Bungalow">Reserve <span aria-hidden="true">&#8599;</span></a>
+              <span class="room-price"><span data-nightly-rate>&#8369;2,500</span> <span>/ night</span></span>
+              <a class="room-book text-link" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener" aria-label="Reserve Gecko Bungalow">Reserve</a>
             </div>
           </div>
         </article>
@@ -224,8 +182,8 @@
             <h3>Diving &amp; courses</h3>
             <dl>
               <div><dt>Freediving full set</dt><dd>&#8369;300</dd></div>
-              <div><dt>Fun dive from the beach</dt><dd>&#8369;1,300&ndash;&#8369;1,600</dd></div>
-              <div><dt>Fun dive from a boat</dt><dd>&#8369;1,600&ndash;&#8369;1,900</dd></div>
+              <div><dt>Fun dive from the beach</dt><dd>&#8369;1,300 to &#8369;1,600</dd></div>
+              <div><dt>Fun dive from a boat</dt><dd>&#8369;1,600 to &#8369;1,900</dd></div>
               <div><dt>Discover Scuba Diving</dt><dd>&#8369;3,000</dd></div>
               <div><dt>Advanced certification</dt><dd>&#8369;16,000</dd></div>
               <div><dt>Open Water certification</dt><dd>&#8369;19,000</dd></div>
@@ -273,8 +231,7 @@
               <img src="images/gallery/2.jpg" alt="Thatched pavilions alongside the resort pool"
                 width="1536" height="2048" loading="lazy">
               <div class="promo-card-header">
-                <span class="promo-tag">December Celebrations</span>
-                <h3 id="christmasPromoTitle">Christmas Party <span>&amp; Team Celebration</span></h3>
+                <h3 id="christmasPromoTitle">Christmas Party &amp; Team Celebration</h3>
               </div>
             </div>
             <div class="promo-card-body">
@@ -325,7 +282,6 @@
               <img src="images/gallery/9.jpg" alt="The beach and pier at Pili Beach Resort"
                 width="1080" height="1440" loading="lazy">
               <div class="promo-card-header">
-                <span class="promo-tag">Seasonal Room Offers</span>
                 <h3 id="habagatPromoTitle">Habagat Promo</h3>
               </div>
             </div>
@@ -345,28 +301,20 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>The Lion Villa</strong><span>7&ndash;10 guests</span></td>
-                    <td>₱5,000 - ₱6,000</td>
+                    <td><strong>The Lion Villa</strong><span>7 to 10 guests</span></td>
+                    <td>₱5,000 to ₱6,000</td>
                   </tr>
                   <tr>
-                    <td><strong>The Lizard Bungalow</strong><span>2&ndash;5 guests</span></td>
-                    <td>₱3,000 - ₱3,500</td>
+                    <td><strong>The Lizard Bungalow</strong><span>2 to 5 guests</span></td>
+                    <td>₱3,000 to ₱3,500</td>
                   </tr>
                   <tr>
-                    <td><strong>The Turtle Bungalow</strong><span>2&ndash;4 guests</span></td>
-                    <td>₱2,000 - ₱2,500</td>
+                    <td><strong>The Turtle Bungalow</strong><span>2 to 4 guests</span></td>
+                    <td>₱2,000 to ₱2,500</td>
                   </tr>
                   <tr>
-                    <td><strong>The Shark Villa</strong><span>5&ndash;7 guests</span></td>
-                    <td>₱5,000 - ₱6,000</td>
-                  </tr>
-                  <tr>
-                    <td><strong>The Stingray Bungalow</strong><span>2&ndash;5 guests</span></td>
-                    <td>₱2,500 - ₱3,000</td>
-                  </tr>
-                  <tr>
-                    <td><strong>The Gecko Bungalow</strong><span>2&ndash;4 guests</span></td>
-                    <td>₱2,000 - ₱2,500</td>
+                    <td><strong>The Gecko Bungalow</strong><span>2 to 4 guests</span></td>
+                    <td>₱2,000 to ₱2,500</td>
                   </tr>
                 </tbody>
               </table>
@@ -374,7 +322,7 @@
             <div class="promo-card-footer">
               <div class="promo-booking-heading">
                 <h4>Offer dates</h4>
-                <p class="promo-validity">Valid July 1 &ndash; November 30, 2026</p>
+                <p class="promo-validity">Valid July 1 to November 30, 2026</p>
               </div>
               <a class="promo-action" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php"
                 target="_blank" rel="noopener noreferrer">Check room availability</a>
@@ -449,9 +397,9 @@
         </figure>
         <div class="about-text">
           <h2 id="about-title">From a family home to Pili Beach</h2>
-          <p>Liezl Olim-Hansen and her husband, Jan George Hansen, came to Agmanic to build a quiet home by the sea. The shoreline and the people they met in Santa Fe made them want to share their corner of Tablas with visitors.</p>
-          <p>That home became Pili Beach Resort. It&rsquo;s still family-run, with beachfront villas, bungalows, and a place at the table for guests exploring the island.</p>
-          <a class="text-link" href="#contact">Contact the resort <span aria-hidden="true">&#8595;</span></a>
+          <p>Liezl Olim-Hansen and Jan George Hansen built a home by the sea in Agmanic. The people and coastline of Santa Fe inspired them to open it to visitors.</p>
+          <p>That home became Pili Beach Resort, which the family still runs today.</p>
+          <a class="text-link" href="#contact">Contact the resort</a>
         </div>
       </div>
     </section>
@@ -461,7 +409,7 @@
     <div class="container">
       <div class="footer-cta">
         <h2>Plan your Tablas stay</h2>
-        <a class="button button-light" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener">Book your stay <span aria-hidden="true">&#8599;</span></a>
+        <a class="button button-light" href="https://hotels.cloudbeds.com/en/reservation/zcd0ei?currency=php" target="_blank" rel="noopener">Book your stay</a>
       </div>
       <div class="footer-grid">
         <div>
@@ -469,7 +417,7 @@
             <img src="images/pili-beach-logo.png" alt="Pili Beach Resort" width="1125" height="1125" loading="lazy">
           </a>
           <address>Agmanic, Santa Fe<br>Tablas Island, Romblon, Philippines</address>
-          <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pili+Beach+Resort+Agmanic+Romblon" target="_blank" rel="noopener">Get directions <span aria-hidden="true">&#8599;</span></a>
+          <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pili+Beach+Resort+Agmanic+Romblon" target="_blank" rel="noopener">Get directions</a>
         </div>
         <div>
           <h3>Explore</h3>
@@ -500,16 +448,16 @@
       </div>
       <div class="footer-bottom">
         <small>&copy; 2026 Pili Beach Resort</small>
-        <a class="text-link" href="#home">Back to top <span aria-hidden="true">&#8593;</span></a>
+        <a class="text-link" href="#home">Back to top</a>
       </div>
     </div>
   </footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="Resort photos">
     <button class="dialog-button lightbox-close" id="lightboxClose" type="button" aria-label="Close photos" autofocus>&times;</button>
-    <button class="dialog-button lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous photo">&lsaquo;</button>
-    <img alt="" id="lightboxImg">
-    <button class="dialog-button lightbox-next" id="lightboxNext" type="button" aria-label="Next photo">&rsaquo;</button>
+    <button class="dialog-button lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous photo"></button>
+    <img src="images/gallery/1.jpg" alt="" id="lightboxImg" loading="lazy">
+    <button class="dialog-button lightbox-next" id="lightboxNext" type="button" aria-label="Next photo"></button>
     <p class="lightbox-counter" id="lightboxCounter" aria-live="polite"></p>
   </dialog>
 
@@ -524,8 +472,8 @@
             <div class="room-carousel-wrapper" id="roomCarouselWrapper">
               <!-- Images injected by JS -->
             </div>
-            <button class="dialog-button room-carousel-prev" id="roomCarouselPrev" type="button" aria-label="Previous room photo">&lsaquo;</button>
-            <button class="dialog-button room-carousel-next" id="roomCarouselNext" type="button" aria-label="Next room photo">&rsaquo;</button>
+            <button class="dialog-button room-carousel-prev" id="roomCarouselPrev" type="button" aria-label="Previous room photo"></button>
+            <button class="dialog-button room-carousel-next" id="roomCarouselNext" type="button" aria-label="Next room photo"></button>
           </div>
           <div class="room-carousel-dots" id="roomCarouselDots">
             <!-- Dots injected by JS -->
@@ -569,7 +517,7 @@
     </div>
   </dialog>
 
-  <script src="js/promotions.js?v=2026-1"></script>
-  <script src="js/main.js?v=room-dialog-1"></script>
+  <script src="js/promotions.js?v=room-rates-1"></script>
+  <script src="js/main.js?v=room-rates-1"></script>
 </body>
 </html>
