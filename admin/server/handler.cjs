@@ -1,6 +1,5 @@
 const { createHmac, randomUUID } = require('node:crypto');
 const { isIP } = require('node:net');
-const { Webhook } = require('svix');
 const { convert } = require('html-to-text');
 const gmailOAuth = require('./gmail-oauth.cjs');
 
@@ -592,6 +591,7 @@ async function receiveInquiryReply(req, config) {
     chunks.push(bytes);
   }
   const raw = Buffer.concat(chunks);
+  const { Webhook } = await import('svix');
   try {
     new Webhook(process.env.RESEND_WEBHOOK_SECRET).verify(raw, {
       'svix-id': req.headers['svix-id'],
