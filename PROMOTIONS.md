@@ -1,5 +1,7 @@
 # Seasonal promotions
 
+Once Supabase is configured, manage campaign dates, copy, visibility, and promotional room rates in the [staff portal](admin/README.md). The schedule below describes the static fallback used before the management API is connected.
+
 The booking windows are defined once in `js/promotions.js`, using Philippine time (`+08:00`):
 
 | Campaign | First day shown | Last day shown |

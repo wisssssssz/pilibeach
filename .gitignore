@@ -1,0 +1,10 @@
+/dist/
+/node_modules/
+/.env
+/.env.*
+!/.env.example
+/admin/.env
+/admin/.env.*
+!/admin/.env.example
+/admin/supabase/.temp/
+/admin/supabase/.branches/

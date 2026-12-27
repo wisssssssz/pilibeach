@@ -1,18 +1,23 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "**/*",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
-    }
-  ],
+  "framework": null,
+  "buildCommand": "node admin/server/build.cjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/pili.js": { "maxDuration": 30 },
+    "api/gmail/oauth/callback.js": { "maxDuration": 30 }
+  },
   "headers": [
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "same-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://api.fontshare.com https://cdn.fontshare.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" }
+      ]
+    },
     {
       "source": "/images/(.*)",
       "headers": [

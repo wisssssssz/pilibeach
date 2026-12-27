@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Resort Administration | Pili Beach</title>
+  <link rel="icon" href="/images/pili-beach-logo.png">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="sign-in" id="sign-in">
+    <main class="sign-in-main" id="main-content">
+      <a class="brand" href="/" aria-label="Pili Beach public website">
+        <img src="/images/pili-beach-logo.png" alt="" width="45" height="45">
+        <span>Pili Beach <small>Resort Agmanic</small></span>
+      </a>
+      <div class="sign-in-content">
+        <h1 id="sign-in-title" tabindex="-1">Resort administration</h1>
+        <p id="sign-in-copy">Sign in to manage guest inquiries and seasonal offers.</p>
+        <p class="feedback" id="sign-in-feedback" role="status" hidden></p>
+        <form id="sign-in-form" class="stack" method="post">
+          <label>Staff email<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+          <div class="password-field">
+            <label for="staff-password">Password</label>
+            <div class="password-control">
+              <input id="staff-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+              <button class="password-toggle" id="password-toggle" type="button" aria-controls="staff-password" aria-label="Show password" hidden>Show</button>
+            </div>
+          </div>
+          <button class="button primary" type="submit">Sign in</button>
+        </form>
+        <form id="verify-form" class="stack" method="post" hidden>
+          <div class="auth-setup" id="auth-setup" hidden>
+            <label>Authenticator setup key<input id="setup-key" type="text" readonly spellcheck="false" autocomplete="off"></label>
+            <p>In your authenticator app, add a time-based account and enter this key.</p>
+          </div>
+          <label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="button primary" type="submit">Verify and sign in</button>
+          <button class="text-button" id="cancel-mfa" type="button">Back to sign in</button>
+        </form>
+        <noscript><p class="feedback">Enable JavaScript to use the staff dashboard.</p></noscript>
+      </div>
+      <a class="site-link" href="/">Back to the resort website</a>
+    </main>
+    <figure class="sign-in-photo">
+      <img src="/images/gallery/13.jpg" alt="The wooden pier at Pili Beach Resort" width="2048" height="1155" fetchpriority="high">
+      <figcaption>Agmanic, Tablas Island</figcaption>
+    </figure>
+  </div>
+
+  <div class="workspace" id="workspace" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/admin/" aria-label="Pili Beach staff workspace">
+        <span>Pili Beach <small>Resort administration</small></span>
+      </a>
+      <nav aria-label="Staff workspace" class="workspace-nav">
+        <button type="button" data-page="inbox" aria-current="page">Inquiries <span id="nav-inquiries" class="nav-count" hidden></span></button>
+        <button type="button" data-page="offers">Seasonal offers</button>
+        <button type="button" data-page="settings">Website settings</button>
+        <button type="button" data-page="activity">Activity log</button>
+      </nav>
+      <button class="text-button sidebar-signout" id="sign-out" type="button">Sign out</button>
+    </aside>
+
+    <main class="workspace-main" id="staff-content" tabindex="-1">
+      <header class="workspace-toolbar">
+        <a class="site-link" href="/" target="_blank" rel="noopener">View website <span class="visually-hidden">(opens in a new tab)</span></a>
+      </header>
+      <div class="content-wrap">
+        <div class="page-heading">
+          <div><h1 id="page-title" tabindex="-1">Guest inquiries</h1><p id="page-summary"></p></div>
+          <button type="button" class="button primary" id="new-offer" hidden>New offer</button>
+        </div>
+        <p class="feedback" id="workspace-feedback" role="status" hidden></p>
+
+        <section class="panel" id="inbox" aria-label="Inquiry inbox">
+          <div class="panel-controls">
+            <div class="queue-tabs" aria-label="Filter inquiries by status">
+              <button type="button" data-filter="" aria-pressed="true">All inquiries</button>
+              <button type="button" data-filter="new" aria-pressed="false">New</button>
+              <button type="button" data-filter="in_progress" aria-pressed="false">In progress</button>
+              <button type="button" data-filter="resolved" aria-pressed="false">Resolved</button>
+            </div>
+            <form id="inquiry-search" role="search" class="inquiry-search">
+              <label class="visually-hidden" for="search-input">Search inquiries</label>
+              <input id="search-input" name="search" type="search" maxlength="120" placeholder="Search inquiries">
+              <button class="button secondary compact" type="submit">Search</button>
+            </form>
+          </div>
+          <p class="empty-state" id="inbox-empty">Loading inquiries…</p>
+          <div class="table-scroll" id="inquiry-table-wrap" hidden>
+            <table><thead><tr><th scope="col">Guest</th><th scope="col">Topic</th><th scope="col">Received</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+              <tbody id="inquiry-rows"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination" hidden>
+            <span id="page-range"></span>
+            <div><button class="button secondary compact" type="button" id="previous-page">Previous</button>
+              <button class="button secondary compact" type="button" id="next-page">Next</button></div>
+          </div>
+        </section>
+
+        <section class="panel detail-panel" id="inquiry-detail" aria-labelledby="inquiry-title" hidden>
+          <div class="detail-heading"><div><h2 id="inquiry-title" tabindex="-1"></h2><p id="inquiry-meta"></p></div>
+            <button class="text-button" type="button" id="close-inquiry">Close inquiry</button></div>
+          <dl class="contact-details" id="inquiry-contact"></dl>
+          <section class="inquiry-conversation" aria-labelledby="conversation-title">
+            <div class="conversation-heading">
+              <h3 id="conversation-title">Conversation</h3>
+              <button class="text-button" id="refresh-thread" type="button">Refresh replies</button>
+            </div>
+            <div class="thread-message">
+              <p class="thread-meta"><strong>Original inquiry</strong><time id="inquiry-message-time"></time></p>
+              <p class="guest-message" id="inquiry-message"></p>
+            </div>
+            <button class="text-button" id="earlier-replies" type="button" hidden>Load earlier replies</button>
+            <p class="feedback" id="thread-feedback" role="status" hidden></p>
+            <ol class="thread-list" id="thread-messages" aria-label="Email replies"></ol>
+            <form id="reply-form" class="stack" method="post">
+              <label>Email reply
+                <small id="reply-recipient"></small>
+                <textarea name="message" rows="5" maxlength="5000" required></textarea>
+              </label>
+              <p class="feedback" id="reply-feedback" role="status" hidden></p>
+              <div class="form-actions">
+                <button class="button primary" type="submit">Send reply</button>
+                <button class="button secondary" id="send-test-copy" type="button" aria-describedby="reply-test-recipient" hidden>Send test copy</button>
+              </div>
+              <p class="reply-test-recipient" id="reply-test-recipient" hidden></p>
+            </form>
+          </section>
+          <div class="email-status"><p id="notification-status"></p><button class="text-button" id="retry-notification" type="button" hidden>Retry notification</button></div>
+          <form id="inquiry-form" class="stack" method="post">
+            <label>Status<select name="status"><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label>
+            <label>Internal note<textarea name="note" rows="4" maxlength="3000"></textarea></label>
+            <p class="feedback" id="inquiry-feedback" role="status" hidden></p>
+            <div class="form-actions"><button class="button primary" type="submit">Save inquiry</button></div>
+          </form>
+        </section>
+
+        <section class="panel" id="offers" aria-label="Seasonal offers" hidden>
+          <p class="empty-state" id="offers-empty" hidden>Create an offer to publish on the resort website.</p>
+          <ul class="offer-list" id="offer-list"></ul>
+        </section>
+        <section class="panel detail-panel" id="offer-editor" aria-labelledby="offer-editor-title" hidden>
+          <div class="detail-heading"><h2 id="offer-editor-title" tabindex="-1">New offer</h2>
+            <button class="text-button" type="button" id="close-offer">Close editor</button></div>
+          <form class="stack" id="offer-form" method="post">
+            <label>Offer title<input name="title" required minlength="3" maxlength="100"></label>
+            <label>Description<textarea name="description" required minlength="10" maxlength="1800" rows="3"></textarea></label>
+            <label>Details <small>Optional. Add one highlight or term per line.</small><textarea name="details" maxlength="2400" rows="4"></textarea></label>
+            <fieldset class="form-grid"><legend>Offer dates <small>Philippine time. The last day is included.</small></legend>
+              <label>First day<input name="start_on" type="date" min="2000-01-01" max="2099-12-31" required></label>
+              <label>Last day<input name="end_on" type="date" min="2000-01-01" max="2099-12-31" required></label>
+            </fieldset>
+            <div class="form-grid">
+              <label>Photo<select name="image"><option value="beach">Beach and pier</option><option value="pool">Pool pavilions</option><option value="sunset">Sunset</option></select></label>
+              <label>Guest action<select name="action"><option value="book">Check room availability</option><option value="call">Call the resort</option><option value="inquire">Ask about this offer</option></select></label>
+            </div>
+            <fieldset><legend>Promotional room rates <small>Optional nightly rates in PHP. Fill both amounts, or leave both blank.</small></legend>
+              <div id="room-rates" class="rate-fields"></div>
+            </fieldset>
+            <label>Visibility<select name="status"><option value="draft">Draft</option><option value="published">Published during offer dates</option><option value="archived">Archived</option></select></label>
+            <p class="feedback" id="offer-feedback" role="status" hidden></p>
+            <div class="form-actions"><button class="button primary" type="submit">Save offer</button><a href="/#promos" target="_blank" rel="noopener" class="site-link">View public offers <span class="visually-hidden">(opens in a new tab)</span></a></div>
+          </form>
+        </section>
+
+        <section class="panel detail-panel" id="settings" aria-labelledby="settings-title" hidden>
+          <h2 id="settings-title">Guest-facing controls</h2>
+          <form id="settings-form" class="stack" method="post">
+            <label>Website notice <small>Shown near the top of the public site. Leave blank to remove it.</small><textarea name="notice" rows="3" maxlength="240"></textarea></label>
+            <label class="check-label"><input name="inquiries_enabled" type="checkbox">Accept new inquiries on the website</label>
+            <p class="feedback" id="settings-feedback" role="status" hidden></p>
+            <div class="form-actions"><button class="button primary" type="submit">Save settings</button></div>
+          </form>
+          <section class="stack gmail-settings" id="gmail-oauth-settings" aria-labelledby="gmail-oauth-title" hidden>
+            <h3 id="gmail-oauth-title">Gmail for inquiry replies</h3>
+            <p id="gmail-oauth-status"></p>
+            <p class="feedback" id="gmail-oauth-feedback" role="status" hidden></p>
+            <div class="form-actions">
+              <button class="button secondary" id="connect-gmail" type="button" aria-describedby="gmail-oauth-status" hidden>Connect Gmail</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="panel" id="activity" aria-label="Recent staff activity" hidden>
+          <p class="empty-state" id="activity-empty" hidden>No staff changes to show.</p>
+          <div class="table-scroll" id="activity-table-wrap" hidden>
+            <table><thead><tr><th scope="col">Action</th><th scope="col">Staff member</th><th scope="col">Time</th></tr></thead>
+              <tbody id="activity-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

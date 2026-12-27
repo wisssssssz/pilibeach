@@ -31,8 +31,9 @@ const PiliPromotions = (() => {
     return upcoming.length ? Math.min(...upcoming) : null;
   }
 
-  function renderRoomPrice(element, room, now = new Date()) {
-    const price = getRoomPromoPrice(room, now) ?? room.regularPrice;
+  function renderRoomPrice(element, room, now = new Date(), managedRate) {
+    const promoPrice = managedRate === undefined ? getRoomPromoPrice(room, now) : managedRate;
+    const price = promoPrice ?? room.regularPrice;
     element.classList.toggle('rate-unavailable', !price);
     element.textContent = price || 'Check current rates';
     if (price) {
@@ -42,9 +43,9 @@ const PiliPromotions = (() => {
     }
   }
 
-  function refreshPage(root, rooms, now = new Date()) {
+  function refreshPage(root, rooms, now = new Date(), managedRates) {
     root.querySelectorAll('[data-promotion]').forEach(element => {
-      element.hidden = !isActive(element.dataset.promotion, now);
+      element.hidden = managedRates !== undefined || !isActive(element.dataset.promotion, now);
     });
 
     const promoGrid = root.querySelector('.promos-grid');
@@ -54,12 +55,23 @@ const PiliPromotions = (() => {
     root.getElementById('promotionsEmpty').hidden = activeCount > 0;
 
     root.querySelectorAll('.room-card[data-room-id]').forEach(card => {
-      renderRoomPrice(card.querySelector('.room-price'), rooms[card.dataset.roomId], now);
+      const roomId = card.dataset.roomId;
+      const rate = managedRates === undefined ? undefined : managedRates[roomId] ?? null;
+      renderRoomPrice(card.querySelector('.room-price'), rooms[roomId], now, rate);
+      if (managedRates !== undefined) {
+        const badge = card.querySelector('.room-badge');
+        if (badge) {
+          badge.textContent = 'Seasonal offer';
+          badge.hidden = !rate;
+        }
+      }
     });
 
     const roomModal = root.getElementById('roomModal');
     if (roomModal.classList.contains('active')) {
-      renderRoomPrice(root.getElementById('roomModalPrice'), rooms[roomModal.dataset.roomId], now);
+      const roomId = roomModal.dataset.roomId;
+      const rate = managedRates === undefined ? undefined : managedRates[roomId] ?? null;
+      renderRoomPrice(root.getElementById('roomModalPrice'), rooms[roomId], now, rate);
     }
   }
 

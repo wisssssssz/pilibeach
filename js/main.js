@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function refreshPromotions() {
     const now = new Date();
-    PiliPromotions.refreshPage(document, roomsData, now);
+    PiliPromotions.refreshPage(document, roomsData, now, window.PiliSiteContent?.rates);
 
     // Recheck at the next change, including tabs left open across midnight.
     // The daily cap also avoids browsers' maximum timeout duration.
@@ -331,12 +331,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.hidden) refreshPromotions();
   });
   window.addEventListener('pageshow', refreshPromotions);
+  window.addEventListener('pili:site-content', refreshPromotions);
 
   function openRoomModal(roomId) {
     const room = roomsData[roomId];
     document.getElementById('roomModalTitle').textContent = room.name;
     roomModal.dataset.roomId = roomId;
-    PiliPromotions.renderRoomPrice(document.getElementById('roomModalPrice'), room);
+    const rates = window.PiliSiteContent?.rates;
+    PiliPromotions.renderRoomPrice(document.getElementById('roomModalPrice'), room, new Date(), rates === undefined ? undefined : rates[roomId] ?? null);
     document.getElementById('roomModalCapacity').textContent = room.capacity;
     document.getElementById('roomModalDescription').textContent = room.description;
 

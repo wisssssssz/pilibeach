@@ -640,6 +640,29 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 }
 .promos-empty p { margin-block: 8px 16px; color: var(--muted); }
 
+.guest-notice { margin-block: 1rem; padding-block: .65rem; background: var(--sea-glass); text-align: center; overflow-wrap: anywhere; }
+.managed-offer-details { margin-top: 1rem; padding-left: 1.15rem; overflow-wrap: anywhere; }
+.managed-offer-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.inquiry-section { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 6vw, 5rem); }
+.inquiry-intro p { max-width: 38ch; margin-block: 1rem; color: var(--muted); }
+.guest-inquiry-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.guest-inquiry-form label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
+.guest-inquiry-form small { color: var(--muted); font-weight: 400; }
+.guest-inquiry-form select, .guest-inquiry-form input, .guest-inquiry-form textarea {
+  width: 100%; min-height: 45px; border: 1px solid #97ad9e; border-radius: 5px;
+  background: var(--white); color: var(--ink); font: inherit; font-weight: 400; padding: .55rem .7rem;
+}
+.guest-inquiry-form textarea { resize: vertical; }
+.inquiry-wide { grid-column: 1 / -1; }
+.inquiry-submit { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.inquiry-submit p { font-size: .88rem; color: var(--muted); }
+.inquiry-submit button:disabled { opacity: .65; cursor: wait; }
+.inquiry-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.inquiry-result { margin-top: .9rem; padding: .65rem .9rem; border-radius: 5px; background: var(--sea-glass); }
+.inquiry-result[data-error="true"] { color: #822f23; background: #f5e4dc; }
+@media (max-width: 720px) { .inquiry-section { grid-template-columns: 1fr; } }
+@media (max-width: 440px) { .guest-inquiry-form { grid-template-columns: 1fr; } }
+
 @media (min-width: 1050px) {
   .promos-grid[data-active-promotions="1"] .promo-card {
     display: grid;
