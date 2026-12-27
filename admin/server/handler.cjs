@@ -122,6 +122,9 @@ async function upstream(config, path, { method = 'POST', body, token, service = 
     if (payload?.code === 'PGRST202' && path.startsWith('/rest/v1/rpc/pili_gmail_oauth_')) {
       throw problem(503, 'gmail_oauth_migration_required');
     }
+    if (payload?.code === 'PGRST202' && /\/pili_(claim|finish)_gmail_notification$/.test(path)) {
+      throw problem(503, 'notification_migration_required');
+    }
     if (['22P02', '22007', '22008', '23502', '23514'].includes(payload?.code)) throw problem(400, 'invalid_input');
     throw problem(502, 'unavailable');
   }
@@ -296,7 +299,9 @@ async function submitInquiry(req, config, body) {
   await rateLimit(req, config, 'inquiry_ip');
   const inquiry = await rpc(config, 'submit_inquiry', { p_id, p_name, p_email, p_phone, p_topic, p_message }, null, true);
   // An email outage must never discard an inquiry already accepted by Supabase.
-  await notifyStaff(config, inquiry).catch(() => {});
+  await notifyStaff(config, inquiry).catch(error => {
+    console.warn('Inquiry email notification failed:', error.code || 'unavailable');
+  });
   return { received: true };
 }
 
@@ -326,14 +331,53 @@ async function resendRequest(path, body, idempotencyKey) {
 
 async function notifyStaff(config, inquiry) {
   if (inquiry.notification_sent_at) return;
+  if (inquiry.notification_gmail_attempt) throw problem(409, 'notification_unconfirmed');
   const { RESEND_FROM, PILI_INQUIRY_EMAIL } = process.env;
-  if (!RESEND_FROM || !EMAIL.test(PILI_INQUIRY_EMAIL || '')) throw problem(503, 'email_not_configured');
-  await resendRequest('/emails', {
-    from: RESEND_FROM, to: [PILI_INQUIRY_EMAIL], reply_to: inquiry.email,
+  const recipient = PILI_INQUIRY_EMAIL?.trim();
+  if (!RESEND_FROM || !SMTP_EMAIL.test(recipient || '')) throw problem(503, 'email_not_configured');
+  const replyTo = SMTP_EMAIL.test(inquiry.email) ? inquiry.email : undefined;
+  const mail = {
+    to: [recipient],
     subject: 'New website inquiry | Pili Beach Resort',
     text: `Name: ${inquiry.name}\nEmail: ${inquiry.email}\nPhone: ${inquiry.phone || 'Not supplied'}\nTopic: ${inquiry.topic}\n\n${inquiry.message}\n\nOpen the staff inbox: ${config.origin}/admin/`
-  }, `pili-inquiry/${inquiry.id}`);
+  };
+  try {
+    const receipt = await resendRequest('/emails', { ...mail, from: RESEND_FROM, reply_to: replyTo },
+      `pili-inquiry/${inquiry.id}`);
+    if (!UUID.test(receipt?.id)) throw problem(502, 'email_unavailable');
+  } catch (error) {
+    if (error.code !== 'email_test_recipient') throw error;
+    const oauth = activeGmailOAuth(config);
+    if (!oauth) throw error;
+    await notifyStaffViaGmail(config, oauth, inquiry.id, mail, replyTo);
+    return;
+  }
   await rpc(config, 'mark_notified', { p_id: inquiry.id }, null, true);
+}
+
+async function notifyStaffViaGmail(config, oauth, id, mail, replyTo) {
+  const access = await connectedGmailAccess(config, oauth);
+  const attempt = randomUUID();
+  const claim = await rpc(config, 'claim_gmail_notification', { p_id: id, p_attempt: attempt }, null, true);
+  if (claim === 'sent') return;
+  if (claim !== 'claimed') throw problem(409, 'notification_unconfirmed');
+
+  const finish = sent => rpc(config, 'finish_gmail_notification', {
+    p_id: id, p_attempt: attempt, p_sent: sent
+  }, null, true);
+  try {
+    await gmailOAuth.send(access, {
+      ...mail, from: { name: 'Pili Beach Resort', address: oauth.sender },
+      envelope: { from: oauth.sender, to: mail.to }, replyTo,
+      messageId: `<pili-inquiry.${uuid(id)}@${oauth.sender.split('@')[1]}>`
+    });
+  } catch (error) {
+    if (!error.rejected || !await finish(false).catch(() => false)) throw problem(502, 'notification_unconfirmed');
+    if (error.code === 'gmail_oauth_reconnect') throw error;
+    throw problem(502, 'notification_rejected');
+  }
+  // Keep the claim if Gmail may have sent the alert and recording the result failed.
+  if (!await finish(true).catch(() => false)) throw problem(502, 'notification_unconfirmed');
 }
 
 function receivingDomain() {
@@ -462,17 +506,21 @@ async function gmailOAuthCallback(req, res) {
   res.end();
 }
 
+async function connectedGmailAccess(config, oauth) {
+  const encrypted = await rpc(config, 'gmail_oauth_read', {
+    p_email: oauth.sender, p_client_id: oauth.clientId
+  }, null, true);
+  if (!encrypted) throw problem(409, 'gmail_oauth_connect_required');
+  return gmailOAuth.accessToken(oauth, encrypted);
+}
+
 async function gmailReplySender(config, token) {
   if (replyTransport() === 'gmail_oauth') {
     const oauth = activeGmailOAuth(config);
     if (!oauth) throw problem(503, 'gmail_oauth_not_configured');
     const context = await gmailContext(config, oauth, token);
     if (!context.connected) throw problem(409, 'gmail_oauth_connect_required');
-    const encrypted = await rpc(config, 'gmail_oauth_read', {
-      p_email: oauth.sender, p_client_id: oauth.clientId
-    }, null, true);
-    if (!encrypted) throw problem(409, 'gmail_oauth_connect_required');
-    const access = await gmailOAuth.accessToken(oauth, encrypted);
+    const access = await connectedGmailAccess(config, oauth);
     return { sender: oauth.sender, send: mail => gmailOAuth.send(access, mail) };
   }
 

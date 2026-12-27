@@ -31,7 +31,7 @@ The migration includes the current Habagat and Christmas campaigns. Offer dates 
 
 ## Configure Vercel and email
 
-Add the following values under the Vercel project's **Settings → Environment Variables** and redeploy from the repository root. Resend handles inquiry notifications. Use a verified sending domain for Resend guest replies, or use Gmail OAuth to reply from a Gmail address while you develop.
+Add the following values under the Vercel project's **Settings → Environment Variables** and redeploy from the repository root. Resend handles inquiry notifications. If its test sender rejects the staff recipient, the connected Gmail account can send the alert. Apply `20261227000200_admin_gmail_notifications.sql` to enable this fallback.
 
 | Variable | Value |
 |---|---|

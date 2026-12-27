@@ -41,6 +41,9 @@ const messages = {
   email_test_recipient: 'Resend’s test sender can only email the address on your Resend account. Use that address for test inquiries or configure a verified sending domain.',
   test_copy_unavailable: 'Test copies require a local preview with Resend’s test sender and a configured development inbox.',
   email_unavailable: 'Resend could not accept this notification. The inquiry is saved. Retry the notification later.',
+  notification_migration_required: 'Apply the Gmail notifications migration in Supabase to enable Gmail alerts.',
+  notification_unconfirmed: 'Gmail could not confirm the alert. Check Gmail Sent for the notification.',
+  notification_rejected: 'Gmail rejected the notification. The inquiry is saved. Retry the notification later.',
   reply_unconfirmed: 'Reply delivery could not be confirmed. Check the thread and retry the saved reply.',
   reply_retry_expired: 'The retry window has ended. Check Resend for the earlier attempt before sending a new reply.',
   reply_transport_changed: 'The sending provider changed. Open the saved reply as a draft and check its earlier send status before sending.',
@@ -407,8 +410,7 @@ function openInquiry(id) {
   byId('inquiry-message').textContent = inquiry.message;
   byId('inquiry-message-time').dateTime = inquiry.created_at;
   byId('inquiry-message-time').textContent = `${receivedTime.format(new Date(inquiry.created_at))} PHT`;
-  byId('notification-status').textContent = inquiry.notification_sent_at ? 'Email notification accepted by Resend.' : 'Email notification pending.';
-  byId('retry-notification').hidden = Boolean(inquiry.notification_sent_at);
+  renderNotificationStatus(inquiry);
   byId('inquiry-form').elements.status.value = inquiry.status;
   byId('inquiry-form').elements.note.value = inquiry.staff_note;
   byId('reply-form').reset();
@@ -424,6 +426,14 @@ function openInquiry(id) {
   byId('inquiry-detail').hidden = false;
   byId('inquiry-title').focus();
   loadThread(state.thread);
+}
+
+function renderNotificationStatus(inquiry) {
+  const sent = Boolean(inquiry.notification_sent_at);
+  const unconfirmed = Boolean(inquiry.notification_gmail_attempt);
+  byId('notification-status').textContent = sent ? 'Email notification sent.'
+    : unconfirmed ? messages.notification_unconfirmed : 'Email notification pending.';
+  byId('retry-notification').hidden = sent || unconfirmed;
 }
 
 function threadIsOpen(thread) {
@@ -732,9 +742,8 @@ byId('retry-notification').addEventListener('click', busy(byId('retry-notificati
     await request('notify', { data: { id } });
     if (state.inquiry?.id !== id) return;
     state.inquiry.notification_sent_at = new Date().toISOString();
-    byId('notification-status').textContent = 'Email notification accepted by Resend.';
-    byId('retry-notification').hidden = true;
-    feedback('inquiry-feedback', 'Email notification sent to Resend.');
+    renderNotificationStatus(state.inquiry);
+    feedback('inquiry-feedback', 'Email notification sent.');
   } catch (error) {
     if (state.inquiry?.id === id) feedback('inquiry-feedback', errorMessage(error), true);
   }
